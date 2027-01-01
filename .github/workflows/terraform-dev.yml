@@ -1,0 +1,44 @@
+name: Deploy Terraform dev
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'environments/dev/**'
+      - 'modules/**'
+      - '.github/workflows/terraform-dev.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: terraform-dev-apply
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      ARM_USE_OIDC: 'true'
+      ARM_USE_CLI: 'false'
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTION_ID }}
+    defaults:
+      run:
+        working-directory: environments/dev
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - name: Initialize the Azure Blob backend
+        run: terraform init -input=false -no-color
+      - name: Validate Terraform
+        run: terraform validate -no-color
+      - name: Apply Terraform
+        run: terraform apply -auto-approve -input=false -no-color -lock-timeout=5m
