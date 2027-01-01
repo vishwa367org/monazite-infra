@@ -7,7 +7,7 @@ on:
       - 'environments/dev/**'
       - 'modules/**'
       - '.github/workflows/terraform-dev.yml'
-  workflow_dispatch:
+  workflow_dispatch: 
 
 permissions:
   contents: read
@@ -17,7 +17,6 @@ concurrency: terraform-dev-apply
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     environment: dev
     env:

@@ -6,16 +6,15 @@ terraform {
     }
   }
 
-  # backend "azurerm" {
-  #   resource_group_name  = "monazite-rg"
-  #   storage_account_name = "monaziteblob367"
-  #   container_name       = "tfstate"
-  #   key                  = "terraform.tfstate"
-  #   use_azuread_auth     = true
-  # }
+  backend "azurerm" {
+    resource_group_name  = "vijay_statefile_rg"
+    storage_account_name = "monaziteblob367"
+    container_name       = "tfstate"
+    key                  = "terraform.tfstate"
+    use_azuread_auth     = true
+  }
 }
 
 provider "azurerm" {
-  # Configuration options
   features {}
 }
