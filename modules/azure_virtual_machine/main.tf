@@ -66,10 +66,19 @@ resource "azurerm_linux_virtual_machine" "frontend_vm" {
   }
   custom_data = base64encode(<<-EOF
     #!/bin/bash
-    sudo apt-get update -y
-    sudo systemctl enable --now docker
-    sudo usermod -aG docker $USER && newgrp docker
-    sudo systemctl status docker
+    # Update packages
+    apt-get update -y
+    
+    # Install and enable Docker
+    apt-get install -y docker.io
+    systemctl enable --now docker
+    
+    # Add the default user (e.g., 'ubuntu' or 'azureuser') to the docker group
+    # Replace 'ubuntu' with the actual username of your VM image
+    usermod -aG docker azureuser
+    
+    # Verify status
+    systemctl status docker
     EOF
   )
 }
