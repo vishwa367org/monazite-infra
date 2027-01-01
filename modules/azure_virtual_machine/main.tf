@@ -70,5 +70,6 @@ resource "azurerm_linux_virtual_machine" "frontend_vm" {
     sudo systemctl enable --now docker
     sudo usermod -aG docker $USER && newgrp docker
     sudo systemctl status docker
+    EOF
   )
 }
