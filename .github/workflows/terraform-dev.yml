@@ -1,0 +1,29 @@
+name: Terraform dev validation
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'environments/dev/**'
+      - 'modules/**'
+      - '.github/workflows/terraform-dev.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    environment: dev
+    defaults:
+      run:
+        working-directory: environments/dev
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v4
+      - name: Initialize Terraform for validation
+        run: terraform init -backend=false -input=false -no-color
+      - name: Validate Terraform
+        run: terraform validate -no-color
