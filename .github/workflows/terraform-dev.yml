@@ -1,4 +1,4 @@
-name: Terraform dev
+name: Deploy Terraform dev
 
 on:
   push:
@@ -10,42 +10,14 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+
+concurrency: terraform-dev-apply
 
 jobs:
-  validate:
+  deploy:
     runs-on: ubuntu-latest
     environment: dev
-    permissions:
-      contents: read
-      id-token: write
-    defaults:
-      run:
-        working-directory: environments/dev
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: hashicorp/setup-terraform@v4
-      - name: Initialize Terraform for validation
-        run: terraform init -backend=false -input=false -no-color
-      - name: Validate Terraform
-        run: terraform validate -no-color
-      - name: Verify Azure OIDC login
-        uses: azure/login@v3
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          allow-no-subscriptions: true
-
-  deploy:
-    if: vars.DEV_DEPLOY_ENABLED == 'true'
-    needs: validate
-    runs-on: [self-hosted, linux, monazite-dev]
-    environment: dev
-    concurrency: terraform-dev-apply
-    permissions:
-      contents: read
-      id-token: write
     env:
       ARM_USE_OIDC: 'true'
       ARM_USE_CLI: 'false'
@@ -60,13 +32,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@v4
-      - name: Apply Terraform with local state
-        run: |
-          umask 077
-          state_dir="$HOME/.local/state/monazite-infra/dev"
-          if [[ ! -d "$state_dir" || ! -w "$state_dir" ]]; then
-            echo "The persistent Terraform state directory is missing or unwritable: $state_dir" >&2
-            exit 1
-          fi
-          terraform init -input=false -no-color
-          terraform apply -auto-approve -input=false -no-color -state="$state_dir/terraform.tfstate"
+        with:
+          terraform_wrapper: false
+      - name: Initialize the Azure Blob backend
+        run: terraform init -input=false -no-color
+      - name: Validate Terraform
+        run: terraform validate -no-color
+      - name: Apply Terraform
+        run: terraform apply -auto-approve -input=false -no-color -lock-timeout=5m
