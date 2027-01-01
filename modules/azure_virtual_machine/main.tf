@@ -54,6 +54,10 @@ resource "azurerm_linux_virtual_machine" "frontend_vm" {
   admin_password                  = each.value.admin_password
   disable_password_authentication = false
 
+  identity {
+    type = "SystemAssigned"
+  }
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
